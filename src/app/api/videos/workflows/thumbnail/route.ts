@@ -38,39 +38,20 @@ export const { POST } = serve(async (context) => {
 
   // generate the thumbnail, validate nad transform it to a file.
   const thumbnail = await context.run("generate-thumbnail", async () => {
-    const response = await ai.models.generateContent({
-      model: "gemini-3.1-flash-image",
-      contents: input.prompt,
-      config: {
-        imageConfig: {
-          // best for web applications
-          // outputMimeType: "svg",
-          // horizontal shape fo the image.
-          aspectRatio: "16:9",
-        },
-      },
+    const res = await fetch("/api/generate-image", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt }),
     });
 
-    const data = response.candidates?.at(0)?.content;
+    const data = await res.json();
 
-    if (!data || !data?.parts) {
-      throw new Error("Internal Server Error");
+    if (!data.image) {
+      throw new Error("Error generating the image");
     }
 
-    // store chunks
-    const chunks = [] as Blob[];
-
-    // map the parts and store the chunks
-    data.parts.forEach((part) => {
-      if (part.inlineData && part.inlineData?.data) {
-        const imageData = part.inlineData.data;
-        const buffer = Buffer.from(imageData, "base64");
-        chunks.push(new Blob([buffer], { type: "text/plain" }));
-      }
-    });
-
-    // summing all chunks together
-    const thumbnailBlob = new Blob(chunks);
+    // Transform base64 to Blob
+    const thumbnailBlob = base64ToBlobServer(data.image);
 
     // check if the generated image is not empty and the AI generated a real graphic
     if (thumbnailBlob.size < MINIMUM_THUMBNAIL_SVG_SIZE_BYTES) {
@@ -119,3 +100,14 @@ export const { POST } = serve(async (context) => {
     return { success: true };
   });
 });
+
+function base64ToBlobServer(base64: string, mimeType = "image/jpeg"): Blob {
+  // Remove the Data URL prefix if it exists (e.g., "data:image/jpeg;base64,")
+  const cleanBase64 = base64.replace(/^data:[^;]+;base64,/, "");
+
+  // Decode base64 to a binary Buffer
+  const buffer = Buffer.from(cleanBase64, "base64");
+
+  // Create and return the Blob
+  return new Blob([buffer], { type: mimeType });
+}

@@ -73,7 +73,8 @@ export function FormSection({ videoId }: FormSectionProps) {
   return (
     <Suspense fallback={<FormSectionFallback />}>
       <ErrorBoundary
-        errorComponent={(err) => <div>Error: {err.error.message}...</div>}>
+        errorComponent={(err) => <div>Error: {err.error.message}...</div>}
+      >
         <FormSectionSuspense videoId={videoId} />
       </ErrorBoundary>
     </Suspense>
@@ -325,7 +326,8 @@ export function FormSectionSuspense({ videoId }: FormSectionProps) {
           <div className="flex items-center gap-x-2">
             <Button
               type="submit"
-              disabled={!form.formState.isDirty || update.isPending}>
+              disabled={!form.formState.isDirty || update.isPending}
+            >
               Save
             </Button>
             <DropdownMenu>
@@ -337,14 +339,16 @@ export function FormSectionSuspense({ videoId }: FormSectionProps) {
               <DropdownMenuContent align="end">
                 <DropdownMenuItem
                   disabled={remove.isPending || update.isPending}
-                  onClick={() => revalidate.mutate({ id: videoId })}>
+                  onClick={() => revalidate.mutate({ id: videoId })}
+                >
                   <RotateCwIcon className="size-4 mr-2" />
                   Refresh
                 </DropdownMenuItem>
                 {/* Add proper disabling for buttons and dorpdown action items */}
                 <DropdownMenuItem
                   disabled={remove.isPending || update.isPending}
-                  onClick={() => remove.mutate({ id: videoId })}>
+                  onClick={() => remove.mutate({ id: videoId })}
+                >
                   <TrashIcon className="size-4 mr-2" />
                   Delete
                 </DropdownMenuItem>
@@ -369,7 +373,8 @@ export function FormSectionSuspense({ videoId }: FormSectionProps) {
                         size={"icon"}
                         aria-label="Generate with AI"
                         onClick={() => generateTitle.mutate({ videoId })}
-                        className="rounded-full size-6 [&_svg]:size-3!">
+                        className="rounded-full size-6 [&_svg]:size-3!"
+                      >
                         {generateTitle.isPending ? (
                           <Loader2Icon className="animate-spin" />
                         ) : (
@@ -407,7 +412,8 @@ export function FormSectionSuspense({ videoId }: FormSectionProps) {
                         size={"icon"}
                         aria-label="Generate with AI"
                         onClick={() => generateDescription.mutate({ videoId })}
-                        className="rounded-full size-6 [&_svg]:size-3!">
+                        className="rounded-full size-6 [&_svg]:size-3!"
+                      >
                         {generateDescription.isPending ? (
                           <Loader2Icon className="animate-spin" />
                         ) : (
@@ -453,7 +459,8 @@ export function FormSectionSuspense({ videoId }: FormSectionProps) {
                         <Button
                           type="button"
                           size={"icon"}
-                          className="bg-black/50 hover:bg-black/50 absolute top-1 right-1 rounded-full opacity-100 md:opacity-0 group-hover:opacity-100 duration-300 size-7">
+                          className="bg-black/50 hover:bg-black/50 absolute top-1 right-1 rounded-full opacity-100 md:opacity-0 group-hover:opacity-100 duration-300 size-7"
+                        >
                           <MoreVerticalIcon className="text-white" />
                         </Button>
                       </DropdownMenuTrigger>
@@ -461,21 +468,25 @@ export function FormSectionSuspense({ videoId }: FormSectionProps) {
                       <DropdownMenuContent
                         className="w-fit"
                         align="start"
-                        side="right">
+                        side="right"
+                      >
                         <DropdownMenuItem
-                          onClick={() => setThumbnailModalOpen(true)}>
+                          onClick={() => setThumbnailModalOpen(true)}
+                        >
                           <ImagePlusIcon className="mr-1 size-4" />
                           Change on{" "}
                         </DropdownMenuItem>
                         <DropdownMenuItem
-                          onClick={() => setThumbnailGenerateModalOpen(true)}>
+                          onClick={() => setThumbnailGenerateModalOpen(true)}
+                        >
                           <SparklesIcon className="mr-1 size-4" />
                           AI Generated
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() =>
                             restoreThumbnail.mutate({ id: videoId })
-                          }>
+                          }
+                        >
                           <RotateCcwIcon className="mr-1 size-4" />
                           Restored
                         </DropdownMenuItem>
@@ -495,7 +506,8 @@ export function FormSectionSuspense({ videoId }: FormSectionProps) {
 
                   <Select
                     onValueChange={field.onChange}
-                    defaultValue={field.value ?? undefined}>
+                    defaultValue={field.value ?? undefined}
+                  >
                     <SelectTrigger>
                       <SelectValue placeholder="Select a Category" />
                     </SelectTrigger>
@@ -505,7 +517,8 @@ export function FormSectionSuspense({ videoId }: FormSectionProps) {
                         <SelectItem
                           key={category.id}
                           value={category.id}
-                          className="capitalize">
+                          className="capitalize"
+                        >
                           {category.name}
                         </SelectItem>
                       ))}
@@ -546,7 +559,8 @@ export function FormSectionSuspense({ videoId }: FormSectionProps) {
                         size={"icon"}
                         className="shrink-0"
                         onClick={onCopy}
-                        disabled={isCopied}>
+                        disabled={isCopied}
+                      >
                         {isCopied ? <CopyCheckIcon /> : <CopyIcon />}
                       </Button>
                     </div>
@@ -585,7 +599,8 @@ export function FormSectionSuspense({ videoId }: FormSectionProps) {
 
                   <Select
                     onValueChange={field.onChange}
-                    defaultValue={field.value ?? undefined}>
+                    defaultValue={field.value ?? undefined}
+                  >
                     <SelectTrigger>
                       <SelectValue placeholder="Select visibility" />
                     </SelectTrigger>

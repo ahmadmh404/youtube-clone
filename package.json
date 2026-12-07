@@ -9,8 +9,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "db:migrate": "bun x drizzle-kit migrate",
     "db:push": "bun x drizzle-kit push",
-    "db:studio": "bun x drizzle-kit studio"
+    "db:studio": "bun x drizzle-kit studio",
+    "db:fresh": "bun src/scripts/fresh-db.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",
