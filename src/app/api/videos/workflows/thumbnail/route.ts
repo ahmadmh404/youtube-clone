@@ -57,8 +57,6 @@ export const { POST } = serve(async (context) => {
       body: JSON.stringify({ prompt: input.prompt, steps: 4 }),
     });
 
-    console.log({ response });
-
     if (!response.ok) {
       throw new Error("Failed Generating the Image..");
     }

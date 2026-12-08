@@ -12,10 +12,6 @@ async function clearDatabase() {
     process.exit(0);
   }
 
-  console.log({ tableNames });
-
-  console.log(`Found ${tableNames.length} tables to truncate...`);
-
   try {
     // Disable foreign key checks or use CASCADE to handle relations
     const tablesList = tableNames.map((name) => `"${name}"`).join(", ");
