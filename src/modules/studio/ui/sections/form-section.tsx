@@ -231,7 +231,7 @@ export function FormSectionSuspense({ videoId }: FormSectionProps) {
         toast.success("Background Job Started..", {
           description: "This may take some time",
           classNames: {
-            description: "text-xs text-gray-400",
+            description: "text-xs text-gray-700",
           },
         });
         queryClient.invalidateQueries(trpc.studio.getMany.pathFilter());

@@ -769,6 +769,9 @@ export const videosRouter = createTRPCRouter({
       const { workflowRunId } = await workflow.trigger({
         url: `${process.env.UPSTASH_WORKFLOW_URL}/api/videos/workflows/thumbnail`,
         body: { userId, videoId: input.videoId, prompt: input.prompt },
+        headers: {
+          "ngrok-skip-browser-warning": "true",
+        },
       });
 
       return workflowRunId;

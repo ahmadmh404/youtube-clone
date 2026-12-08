@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   try {
     const { prompt } = await req.json();
 
@@ -15,7 +15,7 @@ export async function POST(req: Request) {
     const apiToken = process.env.CLOUDFLARE_API_TOKEN;
     const model = "@cf/black-forest-labs/flux-1-schnell";
 
-    const url = `https://cloudflare.com/${accountId}/ai/run/${model}`;
+    const url = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`;
 
     const response = await fetch(url, {
       method: "POST",
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
         Authorization: `Bearer ${apiToken}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ prompt }),
+      body: JSON.stringify({ prompt, steps: 4 }),
     });
 
     if (!response.ok) {
@@ -40,12 +40,12 @@ export async function POST(req: Request) {
     if (contentType?.includes("application/json")) {
       const data = await response.json();
       return NextResponse.json({
-        image: `data:image/jpeg;base64,${data.result.image}`,
+        image: data.result.image,
       });
     } else {
       const arrayBuffer = await response.arrayBuffer();
       const base64 = Buffer.from(arrayBuffer).toString("base64");
-      return NextResponse.json({ image: `data:image/png;base64,${base64}` });
+      return NextResponse.json({ image: base64 });
     }
   } catch (error) {
     return NextResponse.json(
