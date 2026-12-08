@@ -15,6 +15,6 @@ export const config = {
     // Always run for API routes
     "/(api|trpc)(.*)",
     // Uploadthing
-    "/api/uploadthing"
+    "/api/uploadthing",
   ],
 };
