@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "vitest": {
+      "commit": "cc6da2c38a4cd58ffd904f5841408b164b3f1436",
+      "computedHash": "bd95e41d66d76da9008893c9bc48c30f0a68f352cd2b00017767f5e4c129501d",
+      "skillPath": "skills/vitest/SKILL.md",
+      "source": "antfu/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
