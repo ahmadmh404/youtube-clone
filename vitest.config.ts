@@ -7,7 +7,7 @@ dotenv.config({ path: '.env.local' })
 export default defineConfig({
   test: {
     environment: 'node',
-    include: ['**/*.test.ts'],
+    include: ['**/*.test.ts', '**/*.test.tsx'],
     hookTimeout: 30000,
     testTimeout: 30000,
   },
