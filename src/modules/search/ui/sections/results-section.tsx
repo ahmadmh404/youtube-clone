@@ -1,7 +1,8 @@
 "use client";
 
 import { DEFAULT_LIMIT } from "@/constants";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useRouter } from "next/navigation";
+import { SearchXIcon } from "lucide-react";
 import { useTRPC } from "@/trpc/trpc-client";
 import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 
@@ -16,6 +17,7 @@ import {
 import { InfiniteScroll } from "@/components/infinite-scroll";
 import { Suspense } from "react";
 import { ErrorBoundary } from "next/dist/client/components/error-boundary";
+import { EmptyState } from "@/components/ui/empty-state";
 
 interface ResultsSectionProps {
   query?: string;
@@ -37,6 +39,7 @@ export function ResultsSection(props: ResultsSectionProps) {
 }
 
 function ResultsSectionSuspense({ categoryId, query }: ResultsSectionProps) {
+  const router = useRouter();
   const trpc = useTRPC();
   const resultsQuery = useSuspenseInfiniteQuery(
     trpc.search.getMany.infiniteQueryOptions(
@@ -46,6 +49,31 @@ function ResultsSectionSuspense({ categoryId, query }: ResultsSectionProps) {
   );
 
   const results = resultsQuery.data.pages.flatMap((page) => page.items) || [];
+
+  const hasSearchQuery = query && query.trim().length > 0;
+  const showEmptyState = hasSearchQuery && resultsQuery.isSuccess && !resultsQuery.isError && results.length === 0;
+
+  const handleClearSearch = () => {
+    const url = new URL("/search", window.location.origin);
+    if (categoryId) {
+      url.searchParams.set("categoryId", categoryId);
+    }
+    router.push(url.toString());
+  };
+
+  if (showEmptyState) {
+    return (
+      <EmptyState
+        heading={`No results for "${query}"`}
+        description="Try different keywords"
+        icon={SearchXIcon}
+        action={{
+          label: "Clear and search again",
+          onClick: handleClearSearch,
+        }}
+      />
+    );
+  }
 
   return (
     <div>

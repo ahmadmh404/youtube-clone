@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { UsersIcon } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { 
@@ -17,6 +18,7 @@ import { UserAvatar } from "@/components/user-avatar";
 import { ListIcon } from "lucide-react";
 import { useTRPC } from "@/trpc/trpc-client";
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { EmptyState } from "@/components/ui/empty-state";
 
 export const LoadingSkeleton = () => {
   return (
@@ -34,9 +36,9 @@ export const LoadingSkeleton = () => {
 };
 
 export function SubscriptionsSection () {
-const trpc = useTRPC();
+  const trpc = useTRPC();
   const pathname = usePathname();
-  const { data, isLoading } = useInfiniteQuery(trpc.subscriptions.getMany.infiniteQueryOptions(
+  const { data, isLoading, isSuccess, isError } = useInfiniteQuery(trpc.subscriptions.getMany.infiniteQueryOptions(
     {
       limit: DEFAULT_LIMIT,
     },
@@ -50,6 +52,7 @@ const trpc = useTRPC();
     ? data.pages.flatMap(page => page.items)
     : [];
 
+  const showEmptyState = isSuccess && !isError && subscriptions.length === 0;
 
   return (
     <SidebarGroup>
@@ -57,41 +60,52 @@ const trpc = useTRPC();
       <SidebarGroupContent>
         <SidebarMenu>
           {isLoading && <LoadingSkeleton />}
-          {!isLoading && subscriptions.length === 0 && (
-            <p className="mt-2  text-center text-xs font-normal text-muted-foreground">
-                No Subscriptions Yet!
-            </p>
-          )}
-          {!isLoading && subscriptions.map((subscription) => (
-            <SidebarMenuItem key={`${subscription.creatorId}-${subscription.viewerId}`}>
-              <SidebarMenuButton
-                tooltip={subscription.user.name}
-                asChild
-                isActive={pathname === `/users/${subscription.user.id}`}
-              >
-                <Link prefetch href={`/users/${subscription.user.id}`} className="flex items-center gap-4">
-                  <UserAvatar
-                    size="xs"
-                    imageUrl={subscription.user.imageUrl}
-                    name={subscription.user.name}
-                  />
-                  <span className="text-sm">{subscription.user.name}</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
-          {!isLoading && subscriptions.length > 0 && (
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname === "/subscriptions"}
-              >
-                <Link prefetch href="/subscriptions" className="flex items-center gap-4">
-                  <ListIcon className="size-4" />
-                  <span className="text-sm">All subscriptions</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+          {showEmptyState ? (
+            <EmptyState
+              heading="No subscriptions yet"
+              description="Subscribe to creators to see their latest videos here"
+              icon={UsersIcon}
+              action={{
+                label: "Browse creators",
+                href: "/",
+              }}
+              compact
+              headingLevel={3}
+            />
+          ) : (
+            <>
+              {subscriptions.map((subscription) => (
+                <SidebarMenuItem key={`${subscription.creatorId}-${subscription.viewerId}`}>
+                  <SidebarMenuButton
+                    tooltip={subscription.user.name}
+                    asChild
+                    isActive={pathname === `/users/${subscription.user.id}`}
+                  >
+                    <Link prefetch href={`/users/${subscription.user.id}`} className="flex items-center gap-4">
+                      <UserAvatar
+                        size="xs"
+                        imageUrl={subscription.user.imageUrl}
+                        name={subscription.user.name}
+                      />
+                      <span className="text-sm">{subscription.user.name}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+              {subscriptions.length > 0 && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname === "/subscriptions"}
+                  >
+                    <Link prefetch href="/subscriptions" className="flex items-center gap-4">
+                      <ListIcon className="size-4" />
+                      <span className="text-sm">All subscriptions</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
+            </>
           )}
         </SidebarMenu>
       </SidebarGroupContent>

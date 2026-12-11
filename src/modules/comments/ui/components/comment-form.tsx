@@ -1,4 +1,5 @@
 import { useClerk, useUser } from "@clerk/nextjs";
+import { forwardRef, useImperativeHandle, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -29,127 +30,150 @@ const CommentFormSchema = commentInsertSchema.pick({
 
 type CommentFormSchemaType = z.infer<typeof CommentFormSchema>;
 
-export function CommentForm({
-  videoId,
-  variant,
-  parentId,
-  onCancel,
-  onSuccess,
-}: CommentFormProps) {
-  const clerk = useClerk();
+export interface CommentFormRef {
+  focus: () => void;
+}
 
-  const trpc = useTRPC();
-  const queryClient = useQueryClient();
-
-  const { user } = useUser();
-  const form = useForm<CommentFormSchemaType>({
-    resolver: zodResolver(CommentFormSchema),
-    defaultValues: {
-      parentId,
+export const CommentForm = forwardRef<CommentFormRef, CommentFormProps>(
+  (
+    {
       videoId,
-      value: "",
-    },
-  });
-
-  const create = useMutation(
-    trpc.comments.create.mutationOptions({
-      onSuccess() {
-        form.reset();
-
-        // revalidate the comments
-        queryClient.invalidateQueries({
-          queryKey: trpc.comments.getMany.queryKey({ videoId }),
-        });
-
-        // revalidate replies
-        queryClient.invalidateQueries({
-          queryKey: trpc.comments.getMany.queryKey({ videoId, parentId }),
-        });
-
-        // Outside Work
-        if (onSuccess) {
-          onSuccess();
-        }
-      },
-
-      onError(error) {
-        if (error.data && error.data.code === "UNAUTHORIZED") {
-          clerk.openSignIn();
-        }
-
-        console.log("comment_form_error: ", error.message);
-        toast.error("Something went wrong");
-      },
-    }),
-  );
-
-  function handleCancel() {
-    form.reset();
-    if (onCancel) onCancel();
-  }
-
-  function onSubmit(data: CommentFormSchemaType) {
-    const validation = CommentFormSchema.safeParse({
-      ...data,
-      videoId,
+      variant,
       parentId,
+      onCancel,
+      onSuccess,
+    }: CommentFormProps,
+    ref
+  ) => {
+    const clerk = useClerk();
+
+    const trpc = useTRPC();
+    const queryClient = useQueryClient();
+
+    const { user } = useUser();
+    const form = useForm<CommentFormSchemaType>({
+      resolver: zodResolver(CommentFormSchema),
+      defaultValues: {
+        parentId,
+        videoId,
+        value: "",
+      },
     });
 
-    // TODO: figure out a way to add this length protector.
-    if (!validation.success || validation.data.value.length < 3) {
-      toast.error("Invalid Input");
-      return;
+    const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+    useImperativeHandle(ref, () => ({
+      focus: () => {
+        textareaRef.current?.focus();
+      },
+    }));
+
+    const create = useMutation(
+      trpc.comments.create.mutationOptions({
+        onSuccess() {
+          form.reset();
+
+          // revalidate the comments
+          queryClient.invalidateQueries({
+            queryKey: trpc.comments.getMany.queryKey({ videoId }),
+          });
+
+          // revalidate replies
+          queryClient.invalidateQueries({
+            queryKey: trpc.comments.getMany.queryKey({ videoId, parentId }),
+          });
+
+          // Outside Work
+          if (onSuccess) {
+            onSuccess();
+          }
+        },
+
+        onError(error) {
+          if (error.data && error.data.code === "UNAUTHORIZED") {
+            clerk.openSignIn();
+          }
+
+          console.log("comment_form_error: ", error.message);
+          toast.error("Something went wrong");
+        },
+      }),
+    );
+
+    function handleCancel() {
+      form.reset();
+      if (onCancel) onCancel();
     }
 
-    create.mutate({
-      videoId: data.videoId,
-      value: data.value,
-      parentId: data.parentId,
-    });
-  }
+    function onSubmit(data: CommentFormSchemaType) {
+      const validation = CommentFormSchema.safeParse({
+        ...data,
+        videoId,
+        parentId,
+      });
 
-  return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="flex gap-4 group">
-      <UserAvatar
-        imageUrl={user?.imageUrl || USER_FALLBACK}
-        name={user?.fullName ?? "User"}
-      />
+      // TODO: figure out a way to add this length protector.
+      if (!validation.success || validation.data.value.length < 3) {
+        toast.error("Invalid Input");
+        return;
+      }
 
-      <div className="w-full">
-        <div>
-          <Controller
-            control={form.control}
-            name="value"
-            render={({ field, fieldState }) => (
-              <Field>
-                <Textarea
-                  {...field}
-                  aria-disabled={fieldState.invalid}
-                  className="resize-none bg-transparent overflow-hidden min-h-0"
-                  placeholder={
-                    variant ? "Reply to this comment" : "Add a comment"
-                  }
-                />
+      create.mutate({
+        videoId: data.videoId,
+        value: data.value,
+        parentId: data.parentId,
+      });
+    }
 
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </Field>
+    return (
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex gap-4 group">
+        <UserAvatar
+          imageUrl={user?.imageUrl || USER_FALLBACK}
+          name={user?.fullName ?? "User"}
+        />
+
+        <div className="w-full">
+          <div>
+            <Controller
+              control={form.control}
+              name="value"
+              render={({ field, fieldState }) => (
+                <Field>
+                  <Textarea
+                    {...field}
+                    ref={(node) => {
+                      textareaRef.current = node;
+                      field.ref(node);
+                    }}
+                    aria-disabled={fieldState.invalid}
+                    className="resize-none bg-transparent overflow-hidden min-h-0"
+                    placeholder={
+                      variant ? "Reply to this comment" : "Add a comment"
+                    }
+                  />
+
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+          </div>
+
+          <div className="justify-end gap-2 mt-2 flex">
+            {variant === "reply" && (
+              <Button variant={"ghost"} type="button" onClick={handleCancel}>
+                Cancel
+              </Button>
             )}
-          />
-        </div>
-
-        <div className="justify-end gap-2 mt-2 flex">
-          {variant === "reply" && (
-            <Button variant={"ghost"} type="button" onClick={handleCancel}>
-              Cancel
+            <Button type="submit" size={"sm"} disabled={create.isPending}>
+              {variant === "comment" ? "Comment" : "Reply"}
             </Button>
-          )}
-          <Button type="submit" size={"sm"} disabled={create.isPending}>
-            {variant === "comment" ? "Comment" : "Reply"}
-          </Button>
+          </div>
         </div>
-      </div>
-    </form>
-  );
-}
+      </form>
+    );
+  }
+);
+
+CommentForm.displayName = "CommentForm";
